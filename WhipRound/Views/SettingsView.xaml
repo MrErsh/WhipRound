@@ -1,0 +1,33 @@
+﻿<Page
+    x:Class="WhipRound.Views.SettingsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+		<ScrollViewer Margin="0,12,-12,0"
+				              HorizontalContentAlignment="Left"
+				              VerticalScrollBarVisibility="Auto">
+			<RelativePanel HorizontalAlignment="Left">
+				<ToggleSwitch x:Name="ThemeSwitch"
+									  Header="{x:Bind vm.Strings.SettingsTheme, Mode=OneWay}"
+						              IsOn="{x:Bind vm.UseLightThemeButton, Mode=TwoWay}"
+						              OffContent="{x:Bind vm.Strings.SettingsThemeDark, Mode=OneWay}"
+						              OnContent="{x:Bind vm.Strings.SettingsThemeLight, Mode=OneWay}"
+						              RelativePanel.AlignLeftWithPanel="True" />
+				<TextBlock Margin="0,8,0,4"
+									x:Name="LanguageHeader" 
+								   Text="{x:Bind vm.Strings.SettingsLanguage, Mode=OneWay}"
+								   RelativePanel.Below="ThemeSwitch"/>
+				<ComboBox 
+							ItemsSource="{x:Bind vm.AvaliableLanguages}"
+							SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+							DisplayMemberPath="Value"
+							RelativePanel.AlignLeftWith="ThemeSwitch"
+							RelativePanel.Below="LanguageHeader" />
+			</RelativePanel>
+		</ScrollViewer>
+	</Grid>
+</Page>

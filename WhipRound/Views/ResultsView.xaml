@@ -1,0 +1,68 @@
+﻿<Page
+    x:Class="WhipRound.Views.ResultsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:m="using:WhipRound.Models"
+    mc:Ignorable="d">
+
+    <Page.DataContext>
+        <Binding Path="MainViewModel" Source="{StaticResource Locator}" x:Name="contextViewModel"/>
+    </Page.DataContext>
+
+    <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto"/>
+			<RowDefinition Height="*"/>
+			<RowDefinition Height="Auto"/>
+		</Grid.RowDefinitions>
+		<Grid Margin="0,0,24,4">
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="2*"/>
+				<ColumnDefinition Width="2*"/>
+				<ColumnDefinition Width="*"/>
+			</Grid.ColumnDefinitions>
+			<TextBlock Grid.Column="0" Text="{x:Bind vm.Strings.ResultDebtor, Mode=OneWay}"/>
+			<TextBlock Grid.Column="1" Text="{x:Bind vm.Strings.ResultCreditor, Mode=OneWay}"/>
+			<TextBlock Grid.Column="2" Text="{x:Bind vm.Strings.ResultDebt, Mode=OneWay}"/>
+		</Grid>
+		<ScrollViewer Grid.Row="1">
+			<ListView ItemsSource="{x:Bind vm.Debts, Mode=OneWay}" 
+                      ItemContainerStyle="{StaticResource FullWidthListViewItemStyle}"
+					  Padding="0">
+				<ListView.ItemTemplate>
+                    <DataTemplate x:DataType="m:Debt">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{x:Bind From}"/>
+							<TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Bind To}"/>
+							<TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{x:Bind Amount}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </ScrollViewer>
+		<Grid Grid.Row="2" Margin="0,12">
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*"/>
+					<ColumnDefinition Width="*"/>
+				</Grid.ColumnDefinitions>
+				<StackPanel Grid.Column="0" Orientation="Horizontal">
+					<TextBlock Text="{x:Bind vm.Strings.ResultPerPerson, Mode=OneWay}" Margin="2,2,4,2"/>
+					<TextBlock Text="{x:Bind vm.PerPerson, Mode=OneWay, Converter={StaticResource DecimalToString}}" Margin="0,2,4,2"/>
+				</StackPanel>
+				<StackPanel Grid.Column="1" Orientation="Horizontal">
+					<TextBlock Text="{x:Bind vm.Strings.ResultTotalAmount, Mode=OneWay}" Margin="2,2,4,2"/>
+					<TextBlock Text="{x:Bind vm.TotalAmount, Converter={StaticResource DecimalToString}}" Margin="0,2,4,2"/>
+				</StackPanel>
+			</Grid>
+		</Grid>
+	
+	</Grid>
+</Page>

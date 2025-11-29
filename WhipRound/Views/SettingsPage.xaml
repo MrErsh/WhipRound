@@ -1,0 +1,50 @@
+<Page x:Class="WhipRound.Views.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:controls="using:Template10.Controls"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	  xmlns:views="using:WhipRound.Views"
+      mc:Ignorable="d">
+
+	<Page.DataContext>
+		<Binding Path="SettingsPageViewModel" Source="{StaticResource Locator}" x:Name="contextViewModel" />
+	</Page.DataContext>
+
+	<RelativePanel Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+		<!--  header  -->
+		<controls:PageHeader x:Name="PageHeader"
+		                     Content="{x:Bind vm.Strings.SettingsTitle, Mode=OneWay}"
+		                     RelativePanel.AlignLeftWithPanel="True"
+		                     RelativePanel.AlignRightWithPanel="True"
+		                     Frame="{x:Bind Frame}" />
+
+		<!--  content  -->
+		<Pivot x:Name="MyPivot"
+		       EntranceNavigationTransitionInfo.IsTargetElement="True"
+		       RelativePanel.AlignBottomWithPanel="True"
+		       RelativePanel.AlignLeftWithPanel="True"
+		       RelativePanel.AlignRightWithPanel="True"
+		       RelativePanel.Below="PageHeader">
+
+			<!--  settings  -->
+			<PivotItem Header="{x:Bind vm.Strings.SettingsParamsTabTitle, Mode=OneWay}">
+				<views:SettingsView>
+					<views:SettingsView.DataContext>
+						<Binding Path="SettingsPartViewModel" Source="{StaticResource Locator}"/>
+					</views:SettingsView.DataContext>
+				</views:SettingsView>
+			</PivotItem>
+
+			<!--  about  -->
+			<PivotItem Header="{x:Bind vm.Strings.SettingsAboutTabTitle, Mode=OneWay}">
+				<views:AboutView>
+					<views:AboutView.DataContext>
+						<Binding Path="AboutPartViewModel" Source="{StaticResource Locator}"/>
+					</views:AboutView.DataContext>
+				</views:AboutView>
+			</PivotItem>
+		</Pivot>
+	</RelativePanel>
+</Page>
+

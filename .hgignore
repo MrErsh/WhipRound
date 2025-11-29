@@ -1,0 +1,7 @@
+# use glob syntax.
+syntax: glob
+*.suo
+WhipRound/bin/
+WhipRound/obj/
+Tests/bin/
+Tests/obj/

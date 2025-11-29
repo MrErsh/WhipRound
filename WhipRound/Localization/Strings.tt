@@ -1,0 +1,135 @@
+﻿<#@ template debug="false" hostspecific="true" language="C#" #>
+<#@ assembly name="System.Core" #>
+<#@ assembly name="System.Xml" #>
+<#@ assembly name="System.Xml.Linq" #>
+<#@ import namespace="System.IO" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Xml.Linq" #>
+<#@ import namespace="System.Collections.Generic" #>
+<#@ import namespace="Microsoft.CSharp" #>
+<#@ output extension=".cs" #>
+<#
+	var reswPath = @"../Localization/en-US/Strings.resw";
+	string namespaceOveride = null;
+	 
+	var provider = new CSharpCodeProvider();
+	var className = provider.CreateEscapedIdentifier(
+		Path.GetFileNameWithoutExtension(Host.TemplateFile));
+ 
+	Directory.SetCurrentDirectory(Host.ResolvePath(""));
+	if (File.Exists(reswPath))
+	{ 
+		int lastIndexOfSlash = reswPath.LastIndexOf("/") + 1;
+		int lastIndexOfDot = reswPath.LastIndexOf(".");
+		string reswFileNameWithoutExtension 
+			= reswPath.Substring(lastIndexOfSlash, lastIndexOfDot - lastIndexOfSlash);
+#>
+using Windows.ApplicationModel.Resources;
+using Windows.ApplicationModel.Resources.Core;
+using System;
+using System.ComponentModel;
+using System.Threading.Tasks;
+using WhipRound.Services;
+
+namespace <#= GetNamespace(namespaceOveride) #> 
+{
+	public class <#= className #> 
+	{
+		private static readonly ResourceLoader ResourceLoader; 
+ 
+		static <#= className #>() 
+		{
+			try
+			{
+				ResourceLoader = ResourceLoader.GetForViewIndependentUse("<#= reswFileNameWithoutExtension #>");
+			}
+			catch (TypeInitializationException ex)
+			{
+				throw new Exception("Unable to locate the .resw file with the name: <#= reswFileNameWithoutExtension #>.resw", ex);
+			}
+		}
+
+		private static string RetrieveString(string resourceKey)
+		{
+			return ResourceLoader.GetString(resourceKey);
+		}
+
+<#
+		foreach (string name in GetResourceKeys(reswPath).Where(n => !n.Contains(".")))
+		{
+#>		public static string <#= provider.CreateEscapedIdentifier(name) #> => RetrieveString("<#= name #>");
+<#
+		}
+#>		
+	}
+
+	public class Bindable<#= className #> : INotifyPropertyChanged
+	{
+		private static readonly Lazy<BindableStrings> InstanceInternal = 
+			new Lazy<BindableStrings>(() => new BindableStrings());
+
+		public static BindableStrings Instance => InstanceInternal.Value;
+		
+		private readonly ResourceContext _independentResourceContext;
+
+		private BindableStrings()
+		{
+			_independentResourceContext = ResourceContext.GetForViewIndependentUse();
+		}
+
+		public event PropertyChangedEventHandler PropertyChanged;
+
+		private void TriggerUpdateBindings()
+		{
+			PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
+		}
+
+		public async void Update(string newLanguage)
+		{
+			while (true)
+			{
+				if (_independentResourceContext.Languages[0] == newLanguage)
+				{
+					DispatcherHelper.InvokeOnUi(TriggerUpdateBindings);
+					break;
+				}
+				await Task.Delay(100);
+			}
+		}
+<#
+		foreach (string name in GetResourceKeys(reswPath).Where(n => !n.Contains(".")))
+		{
+			string propertyName = provider.CreateEscapedIdentifier(name);
+
+#>		public string <#= propertyName #> => Strings.<#= propertyName #>;
+<#
+		}
+#>
+	}
+}
+<#
+	}
+	else
+	{
+		throw new FileNotFoundException(); 
+	}
+#>
+<#+
+	string GetNamespace(string namespaceOveride)
+	{
+		if (!string.IsNullOrWhiteSpace(namespaceOveride))
+		{
+			return namespaceOveride;
+		}
+
+		string result = Host.ResolveParameterValue("directiveId", "namespaceDirectiveProcessor", "namespaceHint");
+
+		return result;
+	}
+ 
+	static IEnumerable<string> GetResourceKeys(string filePath)
+	{
+		var doc = XDocument.Load(filePath);
+		return doc.Root.Elements("data").Select(e => e.Attribute("name").Value);
+	}
+#>
